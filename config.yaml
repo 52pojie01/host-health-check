@@ -1,0 +1,114 @@
+# ============================================
+# 主机健康自检 - 模块配置
+# 按需启用/禁用各检测模块
+# ============================================
+
+# 报告输出
+output:
+  format: markdown        # markdown / json
+  file: ""                # 留空则输出到 stdout，指定路径则写入文件
+
+# ---- 基础模块（建议保留） ----
+
+system:
+  enabled: true           # 主机名、内核、发行版、架构、启动时间
+
+hardware:
+  enabled: true           # CPU 型号/核心/负载、内存/Swap/OOM、磁盘/inode
+
+network:
+  enabled: true
+  ping_targets:           # 外网连通性测试
+    - 8.8.8.8
+    - 114.114.114.114
+  dns_test: baidu.com
+
+# ---- 服务与端口（按本机实际配置） ----
+
+services:
+  enabled: true
+  # systemd 服务列表，按需增减
+  list:
+    - name: SSH
+      unit: ssh
+    - name: Docker
+      unit: docker
+    # - name: Nginx
+    #   unit: nginx
+
+ports:
+  enabled: true
+  # 端口 → 服务说明
+  list:
+    22: SSH
+    # 80: HTTP
+    # 443: HTTPS
+    # 3306: MySQL
+
+processes:
+  enabled: true
+  # 进程名关键字 → 说明
+  list:
+    # - name: nginx
+    #   desc: Nginx
+    # - name: redis-server
+    #   desc: Redis
+  check_zombie: true      # 检查僵尸进程
+
+# ---- 可选模块 ----
+
+runtime:
+  enabled: true           # Python / Node / Git 等运行时版本
+  check_python: true
+  check_node: true
+  check_git: true
+  check_go: false
+  check_java: false
+  check_docker: true
+
+hermes:
+  enabled: false          # Hermes Agent（AI 助手）
+  check_gateway: true
+  check_config: true
+  check_skills: true
+  check_logs: true
+
+openclaw:
+  enabled: false          # OpenClaw（AI 助手）
+  gateway_port: 18789
+  check_gateway: true
+  check_config: true
+  check_cron: true
+  check_logs: true
+
+openviking:
+  enabled: false          # OpenViking（记忆系统）
+  api_port: 1933
+  embedding_port: 1934
+
+proxy:
+  enabled: false          # 代理工具（Clash/Karing 等）
+  clash_api_host: 127.0.0.1
+  clash_api_port: 3057
+
+chrome_bridge:
+  enabled: false          # Chrome + OpenCLI 浏览器自动化
+  cdp_port: 9222
+  opencli_daemon: true
+
+samba:
+  enabled: false          # Samba 文件共享
+  check_shares: true
+
+# ---- 用户自定义检查 ----
+
+custom:
+  enabled: false
+  # 在这里添加自定义 shell 命令，每项会执行并报告结果
+  # checks:
+  #   - name: "Redis 连接"
+  #     cmd: "redis-cli ping"
+  #     expect: "PONG"
+  #   - name: "Nginx 配置"
+  #     cmd: "nginx -t 2>&1"
+  #     expect: "successful"
